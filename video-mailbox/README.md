@@ -21,6 +21,6 @@ This way I'm actually learning instead of doomscrolling.
 - State saved via `localStorage` (per-browser, no backend database)
 
 ## want your own?
-Everything you need to deploy your own copy, including getting a free YouTube API key, is in [`SETUP.md`](./SETUP.md). No coding experience required, just following steps. 
+Everything you need to deploy your own copy, including getting a free YouTube API key, is in the SETUP md file within the video-mailbox folder. No coding experience required, just following steps. 
 
 Fork it, swap the seed topics/creators for your own, and go. Enjoy!!
