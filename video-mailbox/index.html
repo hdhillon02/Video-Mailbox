@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>video mail</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#e8639a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="video mail">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink-0:#fff3f8;
+    --pink-1:#ffe0ec;
+    --pink-2:#ffc2dc;
+    --pink-3:#f792bb;
+    --pink-4:#e8639a;
+    --pink-5:#c23e74;
+    --pink-6:#7a2650;
+    --lav-1:#eae4ff;
+    --lav-2:#c9baf2;
+    --cream:#fffaf6;
+    --ink:#5a2f45;
+    --heart:#e0356b;
+    --shadow-hard: 4px 4px 0 rgba(122,38,80,0.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Pixelify Sans', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    background-color:var(--pink-0);
+    background-image:
+      radial-gradient(var(--pink-2) 3px, transparent 3px),
+      radial-gradient(var(--pink-2) 3px, transparent 3px);
+    background-size: 32px 32px;
+    background-position: 0 0, 16px 16px;
+    overflow-x:hidden;
+    image-rendering: pixelated;
+  }
+  .pixel-border{
+    border:3px solid var(--pink-5);
+    box-shadow: 0 0 0 3px var(--cream), 0 0 0 6px var(--pink-5), var(--shadow-hard);
+  }
+  button, input, textarea{ font-family:'Pixelify Sans', sans-serif; }
+
+  /* ---------- DESKTOP ---------- */
+  #desktop{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:40px 20px;
+  }
+  .desk-title{
+    font-family:'Press Start 2P', monospace;
+    font-size:11px;
+    color:var(--pink-5);
+    letter-spacing:1px;
+    margin-bottom:34px;
+    text-align:center;
+    line-height:1.8;
+  }
+  .icon-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    cursor:pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select:none;
+    position:relative;
+  }
+  .icon-wrap:active .mailbox-svg{ transform:translateY(2px); }
+  .mailbox-svg{ image-rendering:pixelated; transition:transform .1s; filter:drop-shadow(3px 4px 0 rgba(122,38,80,.35)); }
+  .icon-label{
+    margin-top:10px;
+    background:var(--cream);
+    border:2px solid var(--pink-5);
+    padding:3px 10px;
+    font-size:13px;
+    color:var(--pink-6);
+  }
+  .notif-dot{
+    position:absolute;
+    top:-4px; right:6px;
+    width:14px; height:14px;
+    background:var(--heart);
+    border:2px solid var(--cream);
+  }
+  @keyframes pulse{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.15);} }
+  .notif-dot.pulse{ animation:pulse 1.4s ease-in-out infinite; }
+
+  /* ---------- APP WINDOW ---------- */
+  #overlay{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(90,47,69,0.35);
+    align-items:center; justify-content:center;
+    z-index:50;
+    padding:16px;
+  }
+  #overlay.show{ display:flex; }
+  #app-window{
+    width:100%;
+    max-width:520px;
+    max-height:88vh;
+    background:var(--cream);
+    display:flex;
+    flex-direction:column;
+  }
+  .titlebar{
+    background: repeating-linear-gradient(45deg, var(--pink-4), var(--pink-4) 8px, var(--pink-3) 8px, var(--pink-3) 16px);
+    background-color:var(--pink-4);
+    border-bottom:3px solid var(--pink-5);
+    padding:8px 10px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .titlebar-label{
+    font-family:'Press Start 2P', monospace;
+    font-size:10px;
+    color:#fff;
+    text-shadow:2px 2px 0 var(--pink-6);
+  }
+  .win-btn{
+    width:20px; height:20px;
+    background:var(--cream);
+    border:2px solid var(--pink-6);
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; line-height:1; cursor:pointer; color:var(--pink-6);
+  }
+  .tabs{
+    display:flex;
+    border-bottom:3px solid var(--pink-5);
+    background:var(--pink-1);
+  }
+  .tab{
+    flex:1;
+    text-align:center;
+    padding:10px 6px;
+    font-size:13px;
+    cursor:pointer;
+    color:var(--pink-5);
+    border-right:2px solid var(--pink-2);
+    background:var(--pink-1);
+  }
+  .tab:last-child{ border-right:none; }
+  .tab.active{ background:var(--cream); color:var(--pink-6); font-weight:700; }
+  .win-body{
+    padding:18px;
+    overflow-y:auto;
+    flex:1;
+  }
+
+  /* ---------- ENVELOPE / LETTER ---------- */
+  .stage{ display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .envelope-svg{ cursor:pointer; image-rendering:pixelated; }
+  .envelope-hint{ margin-top:14px; font-size:13px; color:var(--pink-5); }
+  .skip-link{
+    font-size:12px;
+    color:var(--pink-4);
+    text-decoration:underline;
+    cursor:pointer;
+    margin:8px 0 14px;
+    display:inline-block;
+  }
+  .skip-link:hover{ color:var(--pink-6); }
+  .back-link{
+    font-size:12px;
+    color:var(--pink-5);
+    cursor:pointer;
+    margin-bottom:10px;
+    display:inline-block;
+  }
+  .back-link:hover{ color:var(--pink-6); }
+
+  .letter-card{ width:100%; text-align:left; }
+  .video-thumb{
+    width:100%;
+    display:block;
+    border:3px solid var(--pink-5);
+    margin-bottom:10px;
+    image-rendering:auto;
+  }
+  .video-thumb-wrap{ position:relative; }
+  .play-badge{
+    position:absolute; top:8px; left:8px;
+    background:var(--heart); color:#fff;
+    font-size:10px; padding:3px 8px;
+    font-family:'Press Start 2P', monospace;
+  }
+  .video-title{ font-size:17px; font-weight:700; margin:4px 0 2px; color:var(--pink-6); }
+  .video-meta{ font-size:12px; color:var(--pink-5); margin-bottom:10px; }
+  .topic-pill{
+    display:inline-block;
+    background:var(--lav-1);
+    border:2px solid var(--lav-2);
+    color:var(--pink-6);
+    font-size:11px;
+    padding:2px 8px;
+    margin-left:6px;
+  }
+  .blurb-box{
+    background:var(--pink-0);
+    border:2px dashed var(--pink-3);
+    padding:10px 12px;
+    font-size:13px;
+    margin:10px 0 14px;
+    color:var(--pink-6);
+  }
+  .watch-link{
+    display:inline-block;
+    background:var(--pink-5);
+    color:#fff;
+    text-decoration:none;
+    font-size:13px;
+    padding:8px 14px;
+    border:2px solid var(--pink-6);
+    margin-bottom:16px;
+  }
+  .watch-link:active{ transform:translateY(1px); }
+  .notes-label{ font-size:12px; color:var(--pink-5); margin-bottom:4px; display:block; }
+  textarea.notes{
+    width:100%;
+    min-height:90px;
+    border:2px solid var(--pink-3);
+    background:#fff;
+    padding:8px;
+    font-size:13px;
+    color:var(--ink);
+    resize:vertical;
+  }
+  .save-hint{ font-size:11px; color:var(--pink-4); margin-top:4px; height:14px; }
+  .seal-btn{
+    margin-top:12px;
+    width:100%;
+    background:var(--heart);
+    color:#fff;
+    border:2px solid var(--pink-6);
+    padding:10px;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .seal-btn:active{ transform:translateY(1px); }
+
+  .empty-state{ padding:10px 0; }
+  .empty-state .env-empty{ margin-bottom:10px; }
+  .fetch-btn{
+    background:var(--lav-2);
+    border:2px solid var(--pink-6);
+    color:var(--pink-6);
+    padding:9px 14px;
+    font-size:13px;
+    cursor:pointer;
+    margin:6px 0 4px;
+    font-family:'Pixelify Sans', sans-serif;
+  }
+  .fetch-btn:disabled{ opacity:0.6; cursor:default; }
+
+  /* ---------- ADD VIDEO FORM ---------- */
+  .add-form{
+    margin-top:18px;
+    border-top:2px solid var(--pink-2);
+    padding-top:14px;
+  }
+  .add-form summary{ cursor:pointer; font-size:13px; color:var(--pink-5); }
+  .log-form{ margin-bottom:16px; }
+  .add-form input{
+    width:100%;
+    border:2px solid var(--pink-3);
+    background:#fff;
+    padding:7px 8px;
+    font-size:13px;
+    margin-top:8px;
+    color:var(--ink);
+  }
+  .add-form button{
+    margin-top:10px;
+    background:var(--lav-2);
+    border:2px solid var(--pink-6);
+    padding:8px 12px;
+    font-size:12px;
+    cursor:pointer;
+    color:var(--pink-6);
+  }
+  .form-msg{ font-size:11px; margin-top:6px; }
+
+  /* ---------- ARCHIVE ---------- */
+  .archive-list{ display:flex; flex-direction:column; gap:10px; }
+  .archive-empty{ font-size:13px; color:var(--pink-5); text-align:center; padding:20px 0; }
+  .archive-row{
+    border:2px solid var(--pink-3);
+    background:#fff;
+    padding:10px 12px;
+    cursor:pointer;
+  }
+  .archive-row-head{ display:flex; align-items:center; gap:8px; }
+  .archive-row-head img{ width:20px; height:14px; image-rendering:pixelated; flex-shrink:0; }
+  .archive-row-title{ font-size:13px; font-weight:700; color:var(--pink-6); flex:1; }
+  .archive-row-date{ font-size:10px; color:var(--pink-4); white-space:nowrap; }
+  .archive-note-preview{ font-size:12px; color:var(--pink-5); margin-top:4px; padding-left:28px; }
+  .archive-expand{ display:none; margin-top:8px; padding-left:28px; }
+  .archive-row.open .archive-expand{ display:block; }
+  .archive-expand textarea{ width:100%; min-height:60px; border:2px solid var(--pink-2); font-size:12px; padding:6px; color:var(--ink); }
+  .archive-expand a{ color:var(--pink-5); font-size:12px; }
+  .delete-row{ margin-top:10px; font-size:11px; }
+  .delete-trigger{ color:var(--pink-4); text-decoration:underline; cursor:pointer; }
+  .delete-trigger:hover{ color:var(--heart); }
+  .delete-confirm{ color:var(--pink-6); }
+  .delete-confirm button{
+    font-size:11px;
+    border:2px solid var(--pink-5);
+    background:#fff;
+    padding:2px 6px;
+    cursor:pointer;
+    margin-left:2px;
+  }
+  .confirm-yes{ color:var(--heart); border-color:var(--heart) !important; }
+</style>
+</head>
+<body>
+
+<div id="desktop">
+  <div class="desk-title">design research<br>✦ one letter a day ✦</div>
+  <div class="icon-wrap" id="mailbox-icon">
+    <div id="notif" class="notif-dot" style="display:none;"></div>
+    <svg class="mailbox-svg" width="88" height="88" viewBox="0 0 22 22" shape-rendering="crispEdges">
+      <rect x="4" y="8" width="14" height="10" fill="#7a2650"/>
+      <rect x="5" y="9" width="12" height="8" fill="#f7c8dc"/>
+      <rect x="5" y="9" width="12" height="2" fill="#e8639a"/>
+      <rect x="4" y="4" width="14" height="4" fill="#e8639a"/>
+      <rect x="4" y="4" width="14" height="1" fill="#ffd7e8"/>
+      <rect x="2" y="17" width="18" height="2" fill="#7a2650"/>
+      <rect x="9" y="18" width="1" height="2" fill="#7a2650"/>
+      <rect x="12" y="18" width="1" height="2" fill="#7a2650"/>
+      <rect x="9" y="11" width="1" height="1" fill="#e0356b"/>
+      <rect x="12" y="11" width="1" height="1" fill="#e0356b"/>
+      <rect x="8" y="12" width="1" height="1" fill="#e0356b"/>
+      <rect x="9" y="12" width="1" height="1" fill="#e0356b"/>
+      <rect x="10" y="12" width="1" height="1" fill="#e0356b"/>
+      <rect x="12" y="12" width="1" height="1" fill="#e0356b"/>
+      <rect x="13" y="12" width="1" height="1" fill="#e0356b"/>
+      <rect x="9" y="13" width="1" height="1" fill="#e0356b"/>
+      <rect x="10" y="13" width="1" height="1" fill="#e0356b"/>
+      <rect x="11" y="13" width="1" height="1" fill="#e0356b"/>
+      <rect x="12" y="13" width="1" height="1" fill="#e0356b"/>
+      <rect x="10" y="14" width="1" height="1" fill="#e0356b"/>
+      <rect x="11" y="14" width="1" height="1" fill="#e0356b"/>
+    </svg>
+    <div class="icon-label">video mail</div>
+  </div>
+</div>
+
+<div id="overlay">
+  <div id="app-window" class="pixel-border">
+    <div class="titlebar">
+      <div class="titlebar-label">VIDEO_MAIL.EXE</div>
+      <div class="win-btn" id="close-btn">X</div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" data-tab="today">today's letter</div>
+      <div class="tab" data-tab="archive">the mailbox</div>
+    </div>
+    <div class="win-body" id="win-body">
+      <div id="tab-today"></div>
+      <div id="tab-archive" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'noon-video-mailbox-v1';
+
+const SEED_LETTERS = [
+  { id:'l1', videoId:'VbqaL_eHhKY', title:"YC's head of design shows you how to design with AI", creator:'Y Combinator', topic:'AI + design', blurb:"Straight from YC's Design Review series — how AI is reshaping the way designers think, prototype, and build, not just the tools they use.", opened:false, note:'' },
+  { id:'l2', videoId:'5Dk2TBimYoQ', title:'How AI is changing product design', creator:'Builder Series', topic:'AI + design', blurb:"Pendo's lead product designer on how AI is compressing feedback loops and shifting what designers actually spend their time on.", opened:false, note:'' },
+  { id:'l3', videoId:'JGLfyTDgfDc', title:'Introducing Figma: a beginner\u2019s tutorial', creator:'UI/UX design channel', topic:'design tools', blurb:"A clean walkthrough of Figma's essentials \u2014 good refresher even if you already know the tool, just for the vocabulary.", opened:false, note:'' },
+  { id:'l4', videoId:'1lDt-cd-VIs', title:'Storytelling in design thinking', creator:'Design Thinking', topic:'storytelling', blurb:'Why a good design pitch is a story before it\u2019s a set of screens, and how to structure that story on purpose.', opened:false, note:'' },
+  { id:'l5', videoId:'aerHboWAG1E', title:'How to set up your Figma file for product design', creator:'Product design channel', topic:'design tools', blurb:'A behind-the-scenes look at how a working designer actually organizes a real Figma file, pages and all.', opened:false, note:'' },
+  { id:'l6', videoId:'Y0n6F9VlLVc', title:'The 2026 AI design field report', creator:'Stephen Haney', topic:'AI + design', blurb:'A field report on how top teams are actually using AI in their design process right now \u2014 tools, workflow, what\u2019s working.', opened:false, note:'' },
+  { id:'l7', videoId:'2QYETvPcP9I', title:'Storytelling in visual design: journeys and paths', creator:'Design channel', topic:'storytelling', blurb:'Treats every design as a journey the eye takes \u2014 a nice lens for thinking about how a feed or a page leads someone through it.', opened:false, note:'' },
+  { id:'l8', videoId:'0mC1W27mOdQ', title:'How AI is changing graphic design in 2026', creator:'Design channel', topic:'AI + design', blurb:"A rundown of this year's most influential AI design trends, with concrete examples instead of just hype.", opened:false, note:'' },
+  { id:'l9', videoId:'9ZVR07vlj6o', title:'Design is [vision]: the power of storytelling in product design', creator:'Design channel', topic:'storytelling', blurb:'On using a vision narrative to align a team before the pixels are even real \u2014 handy for social strategy too.', opened:false, note:'' },
+  { id:'l10', videoId:'5ADHIIBtzQw', title:'How AI is changing design workflows', creator:'Design channel', topic:'AI + design', blurb:'A grounded look at how designers are experimenting with AI day-to-day, and what that means for how the role is defined.', opened:false, note:'' },
+  { id:'l11', videoId:'RynySryqM_0', title:'a pick from your own list', creator:'your pick', topic:'design process', blurb:'You bookmarked this one yourself \u2014 hit play and see what stood out to you the first time.', opened:false, note:'' },
+  { id:'l12', videoId:null, channelUrl:'https://www.youtube.com/@meshtimes/shorts', title:'meshtimes \u2014 creative technologist shorts', creator:'@meshtimes (marisa)', topic:'creative technologist', blurb:'Marisa shares design + code behind-the-scenes between SF and Thailand \u2014 great creative technologist energy. Pick any short from her page.', opened:false, note:'' },
+  { id:'l13', videoId:null, title:'blank envelope \u2014 add a pick', creator:'', topic:'', blurb:'', opened:false, note:'', blank:true },
+  { id:'l14', videoId:null, title:'blank envelope \u2014 add a pick', creator:'', topic:'', blurb:'', opened:false, note:'', blank:true },
+];
+
+let state = null;
+
+async function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) state = JSON.parse(raw);
+  }catch(e){
+    state = null;
+  }
+  if(!state){
+    state = { letters: SEED_LETTERS, currentIndex: 0 };
+    await saveState();
+  }
+}
+
+async function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }catch(e){ console.error('save failed', e); }
+}
+
+function nextUnopenedIndex(){
+  for(let i=0;i<state.letters.length;i++){
+    if(!state.letters[i].opened) return i;
+  }
+  return -1;
+}
+
+async function skipCurrent(){
+  const idx = nextUnopenedIndex();
+  if(idx === -1) return;
+  const [letter] = state.letters.splice(idx, 1);
+  state.letters.push(letter);
+  await saveState();
+  envelopeOpened = false;
+  renderToday();
+}
+
+function fmtDate(d){
+  return new Date(d).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
+}
+
+/* ---------------- RENDER: DESKTOP ---------------- */
+function updateNotif(){
+  const idx = nextUnopenedIndex();
+  const notif = document.getElementById('notif');
+  if(idx !== -1){
+    notif.style.display = 'block';
+    notif.classList.add('pulse');
+  } else {
+    notif.style.display = 'none';
+  }
+}
+
+/* ---------------- RENDER: TODAY TAB ---------------- */
+let envelopeOpened = false;
+
+function renderToday(){
+  const container = document.getElementById('tab-today');
+  const idx = nextUnopenedIndex();
+
+  if(idx === -1){
+    container.innerHTML = `
+      <div class="stage empty-state">
+        <svg class="env-empty" width="90" height="60" viewBox="0 0 24 16" shape-rendering="crispEdges">
+          <rect x="1" y="1" width="22" height="14" fill="#ffe0ec" stroke="#c23e74"/>
+          <rect x="1" y="1" width="22" height="1" fill="#c23e74"/>
+        </svg>
+        <p style="font-size:14px; color:var(--pink-5);">no new mail today \u2014 you've opened every letter in the box.</p>
+        <button class="fetch-btn" id="auto-fetch-btn">\u2728 find new videos automatically</button>
+        <div class="form-msg" id="fetch-msg"></div>
+        ${renderAddForm()}
+      </div>`;
+    attachAddFormHandlers();
+    document.getElementById('auto-fetch-btn').onclick = autoFetchVideos;
+    return;
+  }
+
+  const letter = state.letters[idx];
+
+  if(!envelopeOpened){
+    container.innerHTML = `
+      <div class="stage">
+        <svg class="envelope-svg" id="envelope-svg" width="180" height="120" viewBox="0 0 30 20" shape-rendering="crispEdges">
+          <rect x="1" y="1" width="28" height="18" fill="#ffc2dc" stroke="#c23e74" stroke-width="1"/>
+          <path d="M1,1 L15,12 L29,1" fill="none" stroke="#e8639a" stroke-width="1"/>
+          <path d="M1,19 L11,9" fill="none" stroke="#f7a8ca" stroke-width="0.6"/>
+          <path d="M29,19 L19,9" fill="none" stroke="#f7a8ca" stroke-width="0.6"/>
+          <g transform="translate(13,7)">
+            <rect x="1" y="0" width="1" height="1" fill="#e0356b"/>
+            <rect x="4" y="0" width="1" height="1" fill="#e0356b"/>
+            <rect x="0" y="1" width="1" height="1" fill="#e0356b"/>
+            <rect x="1" y="1" width="1" height="1" fill="#e0356b"/>
+            <rect x="2" y="1" width="1" height="1" fill="#e0356b"/>
+            <rect x="4" y="1" width="1" height="1" fill="#e0356b"/>
+            <rect x="5" y="1" width="1" height="1" fill="#e0356b"/>
+            <rect x="1" y="2" width="1" height="1" fill="#e0356b"/>
+            <rect x="2" y="2" width="1" height="1" fill="#e0356b"/>
+            <rect x="3" y="2" width="1" height="1" fill="#e0356b"/>
+            <rect x="4" y="2" width="1" height="1" fill="#e0356b"/>
+            <rect x="2" y="3" width="1" height="1" fill="#e0356b"/>
+            <rect x="3" y="3" width="1" height="1" fill="#e0356b"/>
+          </g>
+        </svg>
+        <div class="envelope-hint">you've got mail \u2014 tap to open</div>
+        <div class="skip-link" id="skip-btn-closed">not feeling it? shuffle for another \u21bb</div>
+        ${renderAddForm()}
+      </div>`;
+    document.getElementById('envelope-svg').onclick = () => {
+      envelopeOpened = true;
+      renderToday();
+    };
+    document.getElementById('skip-btn-closed').onclick = skipCurrent;
+    attachAddFormHandlers();
+    return;
+  }
+
+  const thumb = letter.videoId
+    ? `https://img.youtube.com/vi/${letter.videoId}/hqdefault.jpg`
+    : '';
+  const link = letter.videoId
+    ? `https://www.youtube.com/watch?v=${letter.videoId}`
+    : (letter.channelUrl || '#');
+
+  container.innerHTML = `
+    <div class="letter-card">
+      <div class="back-link" id="back-btn">\u2190 back</div>
+      ${thumb ? `
+        <div class="video-thumb-wrap">
+          <img class="video-thumb" src="${thumb}" alt="">
+          <div class="play-badge">PLAY</div>
+        </div>` : ''}
+      <div class="video-title">${letter.title}</div>
+      <div class="video-meta">${letter.creator}${letter.topic ? `<span class="topic-pill">${letter.topic}</span>` : ''}</div>
+      <div class="blurb-box">${letter.blurb}</div>
+      <a class="watch-link" href="${link}" target="_blank" rel="noopener">watch on youtube \u2192</a>
+      <div class="skip-link" id="skip-btn-open">not feeling this one? shuffle for another \u21bb</div>
+      <label class="notes-label">your notes</label>
+      <textarea class="notes" id="notes-field" placeholder="what stood out, how it applies to noon.design...">${letter.note || ''}</textarea>
+      <div class="save-hint" id="save-hint"></div>
+      <button class="seal-btn" id="seal-btn">seal letter & file in mailbox</button>
+      ${renderAddForm()}
+    </div>`;
+
+  const notesField = document.getElementById('notes-field');
+  let saveTimer = null;
+  notesField.addEventListener('input', () => {
+    letter.note = notesField.value;
+    clearTimeout(saveTimer);
+    const hint = document.getElementById('save-hint');
+    hint.textContent = 'saving...';
+    saveTimer = setTimeout(async () => {
+      await saveState();
+      hint.textContent = 'saved \u2713';
+      setTimeout(()=>{ if(hint) hint.textContent=''; }, 1500);
+    }, 500);
+  });
+
+  document.getElementById('back-btn').onclick = () => {
+    envelopeOpened = false;
+    renderToday();
+  };
+  document.getElementById('skip-btn-open').onclick = skipCurrent;
+  attachAddFormHandlers();
+
+  document.getElementById('seal-btn').onclick = async () => {
+    letter.opened = true;
+    letter.openedDate = Date.now();
+    await saveState();
+    envelopeOpened = false;
+    updateNotif();
+    renderToday();
+    renderArchive();
+  };
+}
+
+function renderAddForm(){
+  return `
+    <details class="add-form">
+      <summary>+ add a video you want to watch later</summary>
+      <input type="text" id="add-url" placeholder="youtube link or video id">
+      <input type="text" id="add-title" placeholder="title">
+      <input type="text" id="add-creator" placeholder="creator / channel">
+      <input type="text" id="add-topic" placeholder="topic (e.g. AI + design)">
+      <input type="text" id="add-blurb" placeholder="short note on why you picked it">
+      <button id="add-submit">add to mailbox</button>
+      <div class="form-msg" id="add-msg"></div>
+    </details>`;
+}
+
+async function autoFetchVideos(){
+  const btn = document.getElementById('auto-fetch-btn');
+  const msg = document.getElementById('fetch-msg');
+  btn.disabled = true;
+  btn.textContent = 'searching youtube...';
+  msg.style.color = 'var(--pink-5)';
+  msg.textContent = '';
+  try{
+    const res = await fetch('/.netlify/functions/fetch-videos');
+    const data = await res.json();
+    if(!res.ok || data.error || !data.videos || !data.videos.length){
+      msg.style.color = 'var(--heart)';
+      msg.textContent = data.error || 'couldn\u2019t reach the video search right now.';
+      btn.disabled = false;
+      btn.textContent = '\u2728 find new videos automatically';
+      return;
+    }
+    const existingIds = new Set(state.letters.map(l => l.videoId).filter(Boolean));
+    let added = 0;
+    data.videos.forEach(v => {
+      if(existingIds.has(v.videoId)) return;
+      state.letters.push({
+        id: 'l' + Date.now() + Math.random().toString(36).slice(2,6),
+        videoId: v.videoId,
+        title: v.title,
+        creator: v.creator,
+        topic: v.topic,
+        blurb: v.blurb || 'found via automatic youtube search.',
+        opened: false, note: ''
+      });
+      added++;
+    });
+    await saveState();
+    updateNotif();
+    msg.style.color = 'var(--pink-5)';
+    msg.textContent = added ? `added ${added} new video${added>1?'s':''} \u2713` : 'no new videos found, try again in a bit.';
+    setTimeout(() => renderToday(), 800);
+  }catch(e){
+    msg.style.color = 'var(--heart)';
+    msg.textContent = 'search failed \u2014 check your connection or api key setup.';
+    btn.disabled = false;
+    btn.textContent = '\u2728 find new videos automatically';
+  }
+}
+
+function extractVideoId(input){
+  input = input.trim();
+  const patterns = [
+    /(?:v=|\/shorts\/|\/embed\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+  ];
+  for(const p of patterns){
+    const m = input.match(p);
+    if(m) return m[1];
+  }
+  if(/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
+  return null;
+}
+
+function attachAddFormHandlers(){
+  const btn = document.getElementById('add-submit');
+  if(!btn) return;
+  btn.onclick = async () => {
+    const url = document.getElementById('add-url').value;
+    const title = document.getElementById('add-title').value.trim();
+    const creator = document.getElementById('add-creator').value.trim();
+    const topic = document.getElementById('add-topic').value.trim();
+    const blurb = document.getElementById('add-blurb').value.trim();
+    const msg = document.getElementById('add-msg');
+    const videoId = extractVideoId(url);
+    if(!videoId){
+      msg.style.color = 'var(--heart)';
+      msg.textContent = 'couldn\u2019t read a video id from that link';
+      return;
+    }
+    if(!title){
+      msg.style.color = 'var(--heart)';
+      msg.textContent = 'give it a title';
+      return;
+    }
+    const blankIdx = state.letters.findIndex(l => l.blank);
+    const newLetter = {
+      id: 'l' + Date.now(),
+      videoId, title, creator: creator || 'your pick', topic: topic || 'from you',
+      blurb: blurb || 'a video you found and wanted to remember.',
+      opened: false, note: ''
+    };
+    if(blankIdx !== -1){
+      state.letters[blankIdx] = newLetter;
+    } else {
+      state.letters.push(newLetter);
+    }
+    await saveState();
+    msg.style.color = 'var(--pink-5)';
+    msg.textContent = 'added to the mailbox \u2713';
+    updateNotif();
+    setTimeout(() => renderToday(), 700);
+  };
+}
+
+/* ---------------- RENDER: ARCHIVE TAB ---------------- */
+function renderArchive(){
+  const container = document.getElementById('tab-archive');
+  const opened = state.letters.filter(l => l.opened).sort((a,b) => (b.openedDate||0)-(a.openedDate||0));
+
+  const logForm = `
+    <details class="add-form log-form">
+      <summary>+ log a video you've already watched</summary>
+      <input type="text" id="log-url" placeholder="youtube link or video id">
+      <input type="text" id="log-title" placeholder="title">
+      <input type="text" id="log-creator" placeholder="creator / channel">
+      <input type="text" id="log-topic" placeholder="topic (e.g. AI + design)">
+      <textarea id="log-notes" placeholder="notes on what you thought" style="width:100%; min-height:60px; border:2px solid var(--pink-3); padding:7px 8px; font-size:13px; margin-top:8px; color:var(--ink);"></textarea>
+      <button id="log-submit">add to the mailbox</button>
+      <div class="form-msg" id="log-msg"></div>
+    </details>`;
+
+  if(opened.length === 0){
+    container.innerHTML = `<div class="archive-empty">no letters filed yet \u2014 open today's mail to start the archive.</div>${logForm}`;
+    attachLogFormHandlers();
+    return;
+  }
+
+  container.innerHTML = `<div class="archive-list">${opened.map(l => {
+    const thumb = l.videoId ? `https://img.youtube.com/vi/${l.videoId}/default.jpg` : '';
+    const link = l.videoId ? `https://www.youtube.com/watch?v=${l.videoId}` : (l.channelUrl || '#');
+    return `
+      <div class="archive-row" data-id="${l.id}">
+        <div class="archive-row-head">
+          ${thumb ? `<img src="${thumb}" alt="">` : ''}
+          <div class="archive-row-title">${l.title}</div>
+          <div class="archive-row-date">${fmtDate(l.openedDate)}</div>
+        </div>
+        ${l.note ? `<div class="archive-note-preview">"${l.note.slice(0,70)}${l.note.length>70?'\u2026':''}"</div>` : ''}
+        <div class="archive-expand">
+          <div style="font-size:12px; color:var(--pink-5); margin-bottom:6px;">${l.creator}${l.topic ? ' \u00b7 '+l.topic : ''}</div>
+          <a href="${link}" target="_blank" rel="noopener">rewatch \u2192</a>
+          <textarea data-id="${l.id}" placeholder="add or edit your notes...">${l.note||''}</textarea>
+          <div class="delete-row" data-id="${l.id}">
+            <span class="delete-trigger">delete this letter</span>
+            <span class="delete-confirm" style="display:none;">
+              are you sure? <button class="confirm-yes">yes, delete</button> <button class="confirm-no">cancel</button>
+            </span>
+          </div>
+        </div>
+      </div>`;
+  }).join('')}</div>${logForm}`;
+
+  container.querySelectorAll('.archive-row').forEach(row => {
+    row.querySelector('.archive-row-head').addEventListener('click', () => {
+      row.classList.toggle('open');
+    });
+  });
+  container.querySelectorAll('.archive-expand textarea').forEach(ta => {
+    let t;
+    ta.addEventListener('click', e => e.stopPropagation());
+    ta.addEventListener('input', () => {
+      const letter = state.letters.find(l => l.id === ta.dataset.id);
+      letter.note = ta.value;
+      clearTimeout(t);
+      t = setTimeout(saveState, 500);
+    });
+  });
+  container.querySelectorAll('.delete-row').forEach(row => {
+    const trigger = row.querySelector('.delete-trigger');
+    const confirmBox = row.querySelector('.delete-confirm');
+    const yes = row.querySelector('.confirm-yes');
+    const no = row.querySelector('.confirm-no');
+    trigger.addEventListener('click', e => {
+      e.stopPropagation();
+      trigger.style.display = 'none';
+      confirmBox.style.display = 'inline';
+    });
+    no.addEventListener('click', e => {
+      e.stopPropagation();
+      confirmBox.style.display = 'none';
+      trigger.style.display = 'inline';
+    });
+    yes.addEventListener('click', async e => {
+      e.stopPropagation();
+      const id = row.dataset.id;
+      state.letters = state.letters.filter(l => l.id !== id);
+      await saveState();
+      renderArchive();
+    });
+  });
+  attachLogFormHandlers();
+}
+
+function attachLogFormHandlers(){
+  const btn = document.getElementById('log-submit');
+  if(!btn) return;
+  btn.onclick = async () => {
+    const url = document.getElementById('log-url').value;
+    const title = document.getElementById('log-title').value.trim();
+    const creator = document.getElementById('log-creator').value.trim();
+    const topic = document.getElementById('log-topic').value.trim();
+    const notes = document.getElementById('log-notes').value.trim();
+    const msg = document.getElementById('log-msg');
+    const videoId = extractVideoId(url);
+
+    if(!title){
+      msg.style.color = 'var(--heart)';
+      msg.textContent = 'give it a title, at least';
+      return;
+    }
+    state.letters.push({
+      id: 'l' + Date.now() + Math.random().toString(36).slice(2,6),
+      videoId: videoId || null,
+      title,
+      creator: creator || 'watched elsewhere',
+      topic: topic || '',
+      blurb: '',
+      opened: true,
+      openedDate: Date.now(),
+      note: notes
+    });
+    await saveState();
+    msg.style.color = 'var(--pink-5)';
+    msg.textContent = 'added to your archive \u2713';
+    updateNotif();
+    setTimeout(() => renderArchive(), 600);
+  };
+}
+
+/* ---------------- WIRING ---------------- */
+document.getElementById('mailbox-icon').addEventListener('click', () => {
+  document.getElementById('overlay').classList.add('show');
+  renderToday();
+  renderArchive();
+});
+document.getElementById('close-btn').addEventListener('click', () => {
+  document.getElementById('overlay').classList.remove('show');
+});
+document.getElementById('overlay').addEventListener('click', (e) => {
+  if(e.target.id === 'overlay') document.getElementById('overlay').classList.remove('show');
+});
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-today').style.display = tab.dataset.tab === 'today' ? 'block' : 'none';
+    document.getElementById('tab-archive').style.display = tab.dataset.tab === 'archive' ? 'block' : 'none';
+    if(tab.dataset.tab === 'archive') renderArchive();
+  });
+});
+
+(async () => {
+  await loadState();
+  updateNotif();
+})();
+</script>
+</body>
+</html>
