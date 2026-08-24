@@ -1,5 +1,7 @@
 # Setting up your video mailbox on Netlify
 
+This whole thing was vibe-coded with Claude — I described what I wanted (a cute daily "mailbox" that hands me one design video at a time instead of letting me fall down a YouTube rabbit hole) and Claude wrote the code. If you want to make your own version, you can literally paste this repo's files into a Claude conversation and ask it to customize the seed topics/videos, tweak the look, or add features.
+
 This folder has everything you need:
 - `index.html` — the app itself
 - `netlify/functions/fetch-videos.js` — the backend piece that searches real YouTube videos
