@@ -15,7 +15,7 @@ This way I'm actually learning instead of doomscrolling.
 - Everything's saved locally in your browser (no login, no database)
 
 ## tech stack
-- Plain HTML/CSS/JS
+- Plain HTML/CSS/JS with the help of Claude 
 - A single Netlify serverless function (`netlify/functions/fetch-videos.js`) that calls the real **YouTube Data API v3** to pull fresh videos on demand
 - Deployed on **Netlify**
 - State saved via `localStorage` (per-browser, no backend database)
