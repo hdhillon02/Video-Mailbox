@@ -2,7 +2,7 @@
 
 **one design video a day, delivered like a little letter.**
 
-I built this while I was doing social media marketing at Noon Design, where our audience was product designers. Coming from beauty, I had a whole new industry to learn, and instead of falling into a YouTube rabbit hole every time I sat down to "learn the industry," I vibe-coded this instead: a tiny pixel-art mailbox that hands me exactly one video a day on the topics/people I actually care about (AI + design, design tools, storytelling, a few specific creators). Open the envelope, watch, jot a quick note, seal it into the archive. That's it.
+I built this while I was doing social media marketing at Noon Design, where our audience was product designers. Coming from beauty, I had a whole new industry to get up to speed on, and instead of falling into a YouTube rabbit hole every time I sat down to "learn the industry," I vibe-coded this instead: a tiny pixel-art mailbox that hands me exactly one video a day on the topics/people I actually care about (AI + design, design tools, storytelling, a few specific creators). Open the envelope, watch, jot a quick note, seal it into the archive. That's it.
 
 This way I'm actually learning instead of doomscrolling. 
 
